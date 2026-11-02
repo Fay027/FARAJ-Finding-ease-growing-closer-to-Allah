@@ -138,6 +138,7 @@ hr{border:0;height:1px;background:rgba(0,0,0,.1);margin:24px 0}
 .tdua h4{font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:12px}
 .tdua + hr{margin:24px 0}
 .tnote{margin:8px 0}
+.refl{margin-top:16px}
 .xtra{margin-top:16px}
 @media(prefers-reduced-motion:reduce){.chip{animation:none}}
 </style>
@@ -514,23 +515,65 @@ const GUILT_EXTRA = {
   turn: 'Say the dua of Yunus and Sayyid al-Istighfar, and cry to Him in private. Pray two rak’ahs in repentance.',
   camel: 'Make amends where you can: return what you owe and apologise to anyone you wronged. If the guilt feels too heavy, speak to a trusted person or scholar. If it becomes overwhelming, or you ever feel unsafe, reach out for support right away.' };
 
+const resolveDua = (d) => (!d.ref ? d : d.ref.startsWith('topic:') ? TOPICS.find((x) => x.id === d.ref.slice(6)).duas[0] : adFind(d.ref));
+
+const FEAR_EXTRA = {
+  encouragement: 'Fear is human, and the prophets felt it too. When Musa (AS) stood with his people at the sea, with the army behind them and the water ahead, his people said, “We are going to be overtaken.” Musa (AS) answered that his Lord was with him and would guide him (26:61-62). Then Allah opened a path through the sea.',
+  ayah: { arabic: 'فَلَمَّا تَرَٰٓءَا ٱلْجَمْعَانِ قَالَ أَصْحَٰبُ مُوسَىٰٓ إِنَّا لَمُدْرَكُونَ\nقَالَ كَلَّآ ۖ إِنَّ مَعِىَ رَبِّى سَيَهْدِينِ',
+    translation: 'And when the two companies saw one another, the companions of Moses said, ‘Indeed, we are to be overtaken!’\n[Moses] said, ‘No! Indeed, with me is my Lord; He will guide me.’', source: 'Surah Ash-Shu‘ara 26:61-62' },
+  duas: [ { ref: 'topic:intimidation' } ],
+  intention: 'I will not let fear decide for me. I trust that Allah is with me, and I will take the next step He has put in front of me.',
+  turn: 'Say “Hasbunallahu wa ni’mal wakeel,” pray, and ask Allah for steadiness. Remind yourself that He sees and hears you.',
+  camel: 'Name exactly what you are afraid of, and decide one thing within your control that you can do about it today. Tell someone you trust. If you are in danger, contact your local emergency services.' };
+const ANXIOUS_EXTRA = {
+  encouragement: 'When the Prophet ﷺ and Abu Bakr (RA) were hiding in the cave, with their enemies close enough that Abu Bakr feared they might be seen, the Prophet ﷺ told him not to grieve, for Allah was with them (9:40). He asked him what he thought of two people of whom Allah is the third (Sahih al-Bukhari 3653). Allah’s nearness is the answer to anxiety.',
+  ayah: { arabic: 'إِلَّا تَنصُرُوهُ فَقَدْ نَصَرَهُ ٱللَّهُ إِذْ أَخْرَجَهُ ٱلَّذِينَ كَفَرُوا۟ ثَانِىَ ٱثْنَيْنِ إِذْ هُمَا فِى ٱلْغَارِ إِذْ يَقُولُ لِصَٰحِبِهِۦ لَا تَحْزَنْ إِنَّ ٱللَّهَ مَعَنَا ۖ فَأَنزَلَ ٱللَّهُ سَكِينَتَهُۥ عَلَيْهِ وَأَيَّدَهُۥ بِجُنُودٍ لَّمْ تَرَوْهَا وَجَعَلَ كَلِمَةَ ٱلَّذِينَ كَفَرُوا۟ ٱلسُّفْلَىٰ ۗ وَكَلِمَةُ ٱللَّهِ هِىَ ٱلْعُلْيَا ۗ وَٱللَّهُ عَزِيزٌ حَكِيمٌ',
+    translation: 'If you do not aid the Prophet - Allah has already aided him when those who disbelieved had driven him out [of Makkah] as one of two, when they were in the cave and he said to his companion, ‘Do not grieve; indeed Allah is with us.’ And Allah sent down His tranquillity upon him and supported him with angels you did not see and made the word of those who disbelieved the lowest, while the word of Allah - that is the highest. And Allah is Exalted in Might and Wise.', source: 'Surah At-Tawbah 9:40' },
+  duas: [ { ref: 'm-hayy' } ],
+  intention: 'I hand over what I can’t control to Allah, and I do the small things that are in my hands.',
+  turn: 'Slow down and make dhikr (13:28). Recite “Ya Hayyu ya Qayyum” and ask Allah to set right all your affairs.',
+  camel: 'Take one small step at a time, rest, and speak to someone you trust. If the anxiety is constant or affecting your daily life, see a doctor or counsellor, because seeking help is taking the means.' };
+const WORRIED_EXTRA = {
+  encouragement: 'When Musa and Harun (AS) were sent to Pharaoh, they told Allah, “Our Lord, we fear that he will hasten against us or transgress.” Allah answered, “Do not fear. Indeed, I am with you both; I hear and I see” (20:45-46). You are not alone in your worry, and Allah hears and sees every detail of it.',
+  ayah: { arabic: 'قَالَا رَبَّنَآ إِنَّنَا نَخَافُ أَن يَفْرُطَ عَلَيْنَآ أَوْ أَن يَطْغَىٰ\nقَالَ لَا تَخَافَآ ۖ إِنَّنِى مَعَكُمَآ أَسْمَعُ وَأَرَىٰ',
+    translation: 'They said, ‘Our Lord, indeed we are afraid that he will hasten [punishment] against us or that he will transgress.’\n[Allah] said, ‘Do not be afraid. Indeed, I am with you both; I hear and I see.’', source: 'Surah Ta-Ha 20:45-46' },
+  duas: [ { ref: 'm-hasbi' } ],
+  intention: 'I will bring my worry to Allah first, and then do what is in my hands.',
+  turn: 'Say “Hasbiyallahu la ilaha illa Huwa, ‘alayhi tawakkaltu” and make dua about the details that are on your mind. Allah hears all of them.',
+  camel: 'Write your worries down. Separate what you can act on from what you can’t, and take the next small step on the first. Ask someone you trust for advice.' };
+const ANGRY_EXTRA = {
+  encouragement: 'A man asked the Prophet ﷺ for advice, and he said, “Do not become angry,” and repeated it (Sahih al-Bukhari 6116). The Prophet ﷺ also taught that the strong person is not the one who overpowers others, but the one who controls himself in anger (Sahih al-Bukhari 6114, Sahih Muslim 2609). Anger is a feeling, and strength is in what we do with it.',
+  duas: [ { title: 'Seeking Refuge from Shaytan', arabic: 'أَعُوْذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّجِيْمِ', transliteration: "A‘ūdhu bi-llāhi mina-sh-Shayṭāni-r-rajīm.",
+    translation: 'I seek refuge in Allah from the rejected Satan. The Prophet ﷺ told a man whose face was red with anger that if he said this, his anger would go.', source: 'Sahih al-Bukhari (3282)' } ],
+  intention: 'I will pause before I speak, and I will not let anger make me wrong someone.',
+  turn: 'Seek refuge in Allah from Shaytan, say “A’udhu billahi minash-shaytanir-rajim,” and make istighfar. Ask Allah for gentleness.',
+  camel: 'Step away before you answer. Change your position, make wudu, or take a walk, and come back when you are calm. If your anger is hurting others, or you fear you may hurt someone, step away right away and ask for help.' };
+const TIRED_EXTRA = {
+  encouragement: 'When Maryam (AS) was in labour, alone and exhausted, Allah told her to shake the trunk of the palm tree toward her, and it would drop fresh dates for her, and to eat, drink, and be content (19:23-26). Even in her weakness, Allah asked for a small effort and then provided. And when Fatimah (RA) was tired from the work of her household, the Prophet ﷺ taught her and Ali (RA) to say SubhanAllah 33 times, Alhamdulillah 33 times and Allahu Akbar 34 times before sleeping, and told them it was better for them than a servant (Sahih al-Bukhari 3113, Sahih Muslim 2727).',
+  ayah: { arabic: 'وَهُزِّىٓ إِلَيْكِ بِجِذْعِ ٱلنَّخْلَةِ تُسَٰقِطْ عَلَيْكِ رُطَبًا جَنِيًّا\nفَكُلِى وَٱشْرَبِى وَقَرِّى عَيْنًا ۖ فَإِمَّا تَرَيِنَّ مِنَ ٱلْبَشَرِ أَحَدًا فَقُولِىٓ إِنِّى نَذَرْتُ لِلرَّحْمَٰنِ صَوْمًا فَلَنْ أُكَلِّمَ ٱلْيَوْمَ إِنسِيًّا',
+    translation: 'And shake toward you the trunk of the palm tree; it will drop upon you ripe, fresh dates.\nSo eat and drink and be contented. And if you see from among humanity anyone, say, ‘Indeed, I have vowed to the Most Merciful a fast, so I will not speak today to [any] man.’', source: 'Surah Maryam 19:25-26' },
+  duas: [ { ref: 'm-anxiety' } ],
+  intention: 'I will rest without guilt, and I will take only the next small step, trusting that Allah provides.',
+  turn: 'Ask Allah for strength and ease. Make dhikr, and say the Tasbih of Fatimah (33, 33, 34) before sleep.',
+  camel: 'Rest properly, eat and sleep well, ask for help, and do not take on more than you can carry. If the tiredness does not lift, see a doctor, because it can have a physical cause.' };
+
 function extraBlocks(t, bg, fg) {
   const p = (s) => `<p class="body">${esc(s)}</p>`;
   const box = (label, inner) => `<div class="card ad xtra" style="background:${bg || '#B5C4A9'};color:${fg || '#3D2C31'};border-color:rgba(255,255,255,.6)"><div class="label">${label}</div>${inner}</div>`;
-  return `${box('ENCOURAGEMENT', p(t.encouragement) + `<hr><div class="arabic">${esc(t.ayah.arabic)}</div><div class="tr">“${esc(t.ayah.translation)}”</div><div class="src">${esc(t.ayah.source)}</div>`)}
-    ${t.dua ? box('DUA', duaBlock(t.dua)) : ''}
+  return `${box('ENCOURAGEMENT', p(t.encouragement) + (t.ayah ? `<hr><div class="arabic">${esc(t.ayah.arabic)}</div><div class="tr">“${esc(t.ayah.translation)}”</div><div class="src">${esc(t.ayah.source)}</div>` : ''))}
+    ${(() => { const ds = (t.duas || (t.dua ? [t.dua] : [])).map(resolveDua).filter(Boolean); return ds.length ? box(ds.length > 1 ? 'DUAS' : 'DUA', ds.map(duaBlock).join('<hr>')) : ''; })()}
     ${box('INTENTION', p(t.intention))}
     ${box('TURN TO ALLAH', p(t.turn))}
     ${box('TIE YOUR CAMEL', p(t.camel) + '<p class="src">Tie your camel, then place your trust in Allah. (Jami’ at-Tirmidhi 2517)</p>')}
     <p class="subtitle tnote">A dua brings relief to the heart. It does not replace taking the means.</p>`;
 }
-const EXTRAS = { Sad: SAD_EXTRA, Guilt: GUILT_EXTRA };
+const EXTRAS = { Sad: SAD_EXTRA, Guilt: GUILT_EXTRA, Fear: FEAR_EXTRA, Anxious: ANXIOUS_EXTRA, Worried: WORRIED_EXTRA, Angry: ANGRY_EXTRA, Tired: TIRED_EXTRA };
 
 const duaBlock = (d) => `<div class="tdua"><h4>${esc(d.title)}</h4>
   <div class="arabic">${esc(d.arabic)}</div>
   ${d.transliteration ? `<div class="translit">${esc(d.transliteration).replace(/'/g, '’')}</div>` : ''}
   <div class="tr">“${esc(d.translation)}”</div>
-  <div class="src">${esc(d.source).replace(/'/g, '’')}</div></div>`;
+  <div class="label refl">SOURCE</div><div class="src">${esc(d.source).replace(/'/g, '’')}</div></div>`;
 
 function renderTopic(id) {
   const t = TOPICS.find((x) => x.id === id);
@@ -1079,8 +1122,8 @@ function adCard(c) {
     ${c.arabic ? `<div class="${isAr ? 'arabic' : 'ph'}">${esc(c.arabic)}</div>` : ''}
     ${c.transliteration ? `<div class="translit">${esc(c.transliteration).replace(/'/g, '’')}</div>` : ''}
     ${c.translation ? `<div class="tr">${c.plain ? '' : '“'}${esc(c.translation)}${c.plain ? '' : '”'}</div>` : ''}
-    ${c.source ? `<div class="src">${esc(c.source)}</div>` : ''}
     ${c.virtue ? `<hr><div class="label">VIRTUE</div><p class="body">${esc(c.virtue)}</p>` : ''}
+    ${c.source ? `<div class="label refl">HADITH REFERENCE</div><div class="src">${esc(c.source)}</div>` : ''}
     <div class="cnt"><button class="tap${fin ? ' on' : ''}" data-tap="${esc(c.id)}">${fin ? '✓ Done' : c.count > 1 ? `Tap to count · ${n} / ${c.count}` : 'Tap when done'}</button>${n > 0 ? `<button class="undo" data-undo="${esc(c.id)}" aria-label="Reset this dhikr">↺</button>` : ''}</div>
   </div>`;
 }
