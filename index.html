@@ -140,7 +140,31 @@ hr{border:0;height:1px;background:rgba(0,0,0,.1);margin:24px 0}
 .tnote{margin:8px 0}
 .refl{margin-top:16px}
 .xtra{margin-top:16px}
+
+/* name of the day */
+.nameday{padding:24px;text-align:center;margin-top:16px;background:var(--pink);border-color:var(--pink-b)}
+.nameday .badge{background:rgba(255,255,255,.6)}
+.nmar{font-size:38px;line-height:1.6;direction:rtl;margin:4px 0}
+.nmen{font-family:var(--serif);font-size:20px;font-weight:600}
+.nmmean{font-size:14px;font-style:italic;margin:2px 0 14px;opacity:.9}
+.nmref{font-size:14px;line-height:22px;margin-bottom:12px}
+.nameday summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--soft);min-height:40px;display:flex;align-items:center;justify-content:center}
+.nameday details[open] summary{margin-bottom:8px}
+.nameday .arabic{font-size:22px;margin-bottom:8px}
+.nameday .tr{font-size:14px;line-height:22px;margin-bottom:4px}
+.nameday .src{font-size:12px;opacity:.8}
 @media(prefers-reduced-motion:reduce){.chip{animation:none}}
+
+/* support / koeksister */
+.support{text-align:center;margin-top:28px}
+.support-btn{background:var(--pink);border:1px solid var(--pink-b);color:var(--ink);border-radius:999px;padding:12px 22px;font-size:14px;font-weight:600;min-height:44px;box-shadow:var(--shadow)}
+.support-btn:active{transform:scale(.97)}
+dialog.support-modal{margin:auto;border:1px solid var(--green-b);border-radius:24px;background:var(--bg);color:var(--ink);padding:28px 24px 20px;width:calc(100% - 48px);max-width:340px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+dialog.support-modal::backdrop{background:rgba(44,53,49,.5)}
+.support-modal h3{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:10px}
+.support-modal p{font-size:14px;line-height:22px;opacity:.9}
+.support-pay{display:block;background:var(--green);border:1px solid var(--green-b);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:14px;border-radius:20px;margin:20px 0 6px;box-shadow:var(--shadow)}
+.support-later{color:var(--muted);font-size:13px;text-decoration:underline;min-height:44px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -382,7 +406,16 @@ $('home').innerHTML = `<div class="wrap">
     <div class="arabic" id="dailyAr"></div>
     <div class="tr" id="dailyTr"></div>
     <div class="src" id="dailySrc"></div>
-  </div></div>
+  </div>
+  <div class="card nameday" id="nameCard"></div></div>
+  
+  <div class="support"><button class="support-btn" id="supportOpen">Buy me a koeksister</button></div>
+  <dialog class="support-modal" id="supportModal" aria-labelledby="supportTitle">
+    <h3 id="supportTitle">Keep Faraj free and ad-free</h3>
+    <p>Faraj was made with love, to bring a little ease to your day. Your support helps cover upkeep and future updates, so it can stay free for everyone, with no ads.</p>
+    <a class="support-pay" href="https://paystack.shop/pay/faraj" target="_blank" rel="noopener noreferrer">Drop a little barakah ✨</a>
+    <button class="support-later" id="supportClose">Maybe later</button>
+  </dialog>
   <footer class="brand">Build &amp; Bloom by Fay’s Journey</footer>`;
 
 /* One ayah per day: the day of the month (1-31) picks the ayah.
@@ -409,6 +442,90 @@ const DAILY_AYAHS = [
   ...VERSES.map((v) => ({ arabic: v.arabic, translation: v.translation, source: v.source })),
 ].filter((a, i, arr) => arr.findIndex((b) => b.source === a.source) === i);
 
+/* Name of the Day: one Name per day, cycling through the list by day of the year.
+   Each Name: { ar, name, meaning, source, ayah, tr, reflection }. Add more at the end of the list. */
+const nm = (ar, name, meaning, source, ayah, tr, reflection) => ({ ar, name, meaning, source, ayah, tr, reflection });
+const NAMES = [
+  nm('الرَّحْمَٰنُ', 'Ar-Raḥmān', 'The Most Merciful', 'Surah Ar-Rahman 55:1-2', 'الرَّحْمَٰنُ ۝ عَلَّمَ الْقُرْآنَ', 'The Most Merciful. He taught the Qur’an.',
+    'Before you even know what to ask for, Allah’s mercy encompasses you. His mercy is not limited by your weakness, your past or your ability to find the right words.'),
+  nm('الرَّحِيمُ', 'Ar-Raḥīm', 'The Especially Merciful', 'Surah Al-Baqarah 2:163', 'وَإِلَٰهُكُمْ إِلَٰهٌ وَاحِدٌ ۖ لَا إِلَٰهَ إِلَّا هُوَ الرَّحْمَٰنُ الرَّحِيمُ', 'And your God is One God. There is no deity worthy of worship except Him, the Most Merciful, the Especially Merciful.',
+    'You may not always recognise mercy in the moment you are living through. Turn to Allah nonetheless. He knows the parts of your life that are hurting, even those you never share with anyone.'),
+  nm('الْغَفَّارُ', 'Al-Ghaffār', 'The Constant Forgiver', 'Surah Nuh 71:10', 'فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا', 'And I said, “Ask forgiveness of your Lord. Indeed, He is ever a Perpetual Forgiver.”',
+    'No matter how many times you have fallen short, do not let your mistakes convince you to stop returning to Allah. Keep seeking forgiveness. Keep coming back.'),
+  nm('الْغَفُورُ', 'Al-Ghafūr', 'The All-Forgiving', 'Surah Az-Zumar 39:53', DAILY_AYAHS.find((a) => a.source === 'Surah Az-Zumar 39:53').arabic, 'Say, “O My servants who have transgressed against themselves, do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the All-Forgiving, the Especially Merciful.”',
+    'Do not despair of Allah’s mercy because of the weight of your past. The doors of repentance are open. What matters is that you turn back to the One who forgives.'),
+  nm('الْوَدُودُ', 'Al-Wadūd', 'The Most Loving', 'Surah Al-Buruj 85:14', 'وَهُوَ الْغَفُورُ الْوَدُودُ', 'And He is the All-Forgiving, the Most Loving.',
+    'The love you seek from creation cannot replace your need for Allah. Turn to Him, Al-Wadūd, and let your heart remember the One worthy of your deepest love.'),
+  nm('التَّوَّابُ', 'At-Tawwāb', 'The Accepter of Repentance', 'Surah Al-Baqarah 2:37', 'فَتَلَقَّىٰ آدَمُ مِنْ رَبِّهِ كَلِمَاتٍ فَتَابَ عَلَيْهِ ۚ إِنَّهُ هُوَ التَّوَّابُ الرَّحِيمُ', 'Then Adam received from his Lord words, and He accepted his repentance. Indeed, He is the Accepter of Repentance, the Especially Merciful.',
+    'Returning to Allah is never a wasted journey. Repent sincerely, ask for His forgiveness and keep moving towards Him, even if you have to begin again.'),
+  nm('الرَّزَّاقُ', 'Ar-Razzāq', 'The Provider', 'Surah Adh-Dhariyat 51:58', 'إِنَّ اللَّهَ هُوَ الرَّزَّاقُ ذُو الْقُوَّةِ الْمَتِينُ', 'Indeed, it is Allah who is the Provider, the Possessor of Strength, the Firm.',
+    'Provision is not yours to force into existence. Do what you can with what Allah has given you, and remember that the One who sustains you has never been dependent on your ability to sustain yourself.'),
+  nm('الْفَتَّاحُ', 'Al-Fattāḥ', 'The Opener, the Judge', 'Surah Saba 34:26', 'قُلْ يَجْمَعُ بَيْنَنَا رَبُّنَا ثُمَّ يَفْتَحُ بَيْنَنَا بِالْحَقِّ وَهُوَ الْفَتَّاحُ الْعَلِيمُ', 'Say, “Our Lord will bring us together; then He will judge between us in truth. And He is the Knowing Judge.”',
+    'What feels closed to you is not beyond Allah. Ask Him to open what is good, guide you towards what is right and make clear the way you cannot yet see.'),
+    nm('الْوَهَّابُ', 'Al-Wahhāb', 'The Bestower', 'Surah Ali ‘Imran 3:8', 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ', '“Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower.”',
+    'Some gifts arrive without anything you could have done to earn them. Ask Allah freely. His giving is not limited by what you possess, what you lack or what you think is possible.'),
+  nm('الْوَكِيلُ', 'Al-Wakīl', 'The Trustee, the One Entrusted with All Affairs', 'Surah Ali ‘Imran 3:173', 'الَّذِينَ قَالَ لَهُمُ النَّاسُ إِنَّ النَّاسَ قَدْ جَمَعُوا لَكُمْ فَاخْشَوْهُمْ فَزَادَهُمْ إِيمَانًا وَقَالُوا حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', 'Those to whom people said, “Indeed, the people have gathered against you, so fear them.” But it only increased them in faith, and they said, “Allah is sufficient for us, and He is the best Disposer of affairs.”',
+    'You do not have to win every argument, control every situation or carry every outcome. Do what is within your ability, and entrust what is beyond you to Allah.'),
+  nm('الْغَنِيُّ', 'Al-Ghaniyy', 'The Self-Sufficient', 'Surah Fatir 35:15', 'يَا أَيُّهَا النَّاسُ أَنْتُمُ الْفُقَرَاءُ إِلَى اللَّهِ ۖ وَاللَّهُ هُوَ الْغَنِيُّ الْحَمِيدُ', 'O mankind, you are those in need of Allah, while Allah is the Self-Sufficient, the Praiseworthy.',
+    'Every one of us comes to Allah with needs, but He needs nothing from anyone. Bring your needs to Him without shame. Your dependence upon Him is not a burden to Him.'),
+  nm('الْهَادِي', 'Al-Hādī', 'The Guide', 'Surah Al-Hajj 22:54', 'وَلِيَعْلَمَ الَّذِينَ أُوتُوا الْعِلْمَ أَنَّهُ الْحَقُّ مِنْ رَبِّكَ فَيُؤْمِنُوا بِهِ فَتُخْبِتَ لَهُ قُلُوبُهُمْ ۗ وَإِنَّ اللَّهَ لَهَادِ الَّذِينَ آمَنُوا إِلَىٰ صِرَاطٍ مُسْتَقِيمٍ', 'And so that those who have been given knowledge may know that it is the truth from your Lord and believe in it, and their hearts may humbly submit to it. And indeed, Allah is the Guide of those who believe to a straight path.',
+    'When you do not know which way to turn, ask Allah for guidance before you ask for certainty. You may not see the whole road, but you can ask Him to guide your next step.'),
+  nm('الْقَوِيُّ', 'Al-Qawiyy', 'The All-Strong', 'Surah Al-Hajj 22:74', 'مَا قَدَرُوا اللَّهَ حَقَّ قَدْرِهِ ۗ إِنَّ اللَّهَ لَقَوِيٌّ عَزِيزٌ', 'They have not appraised Allah with true appraisal. Indeed, Allah is Powerful and Exalted in Might.',
+    'Those whose strength intimidates you are not beyond the power of Allah. No person’s authority, influence or strength can exceed His.'),
+  nm('الْمَتِينُ', 'Al-Matīn', 'The Firm, the Unshakable', 'Surah Adh-Dhariyat 51:58', 'إِنَّ اللَّهَ هُوَ الرَّزَّاقُ ذُو الْقُوَّةِ الْمَتِينُ', 'Indeed, it is Allah who is the Provider, the Possessor of Strength, the Firm.',
+    'When your own strength feels stretched thin, remember that Allah’s strength never diminishes. Lean upon Him, even when you have little left to give.'),
+  nm('السَّلَامُ', 'As-Salām', 'The Source of Peace, the One Free from Imperfection', 'Surah Al-Hashr 59:23', 'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ', 'He is Allah, other than whom there is no deity, the Sovereign, the Pure, the Source of Peace, the Giver of Security, the Overseer, the Almighty, the Compeller, the Supreme. Exalted is Allah above whatever they associate with Him.',
+    'The world around you may not always be peaceful. Turn to Allah, the Source of Peace, and ask Him for peace in your heart, your home and your affairs.'),
+  nm('الْمُؤْمِنُ', 'Al-Mu’min', 'The Giver of Security', 'Surah Al-Hashr 59:23', 'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ', 'He is Allah, other than whom there is no deity, the Sovereign, the Pure, the Source of Peace, the Giver of Security, the Overseer, the Almighty, the Compeller, the Supreme. Exalted is Allah above whatever they associate with Him.',
+    'When fear makes you feel vulnerable, remember that security belongs to Allah. Seek refuge in Him, ask for His protection and place your trust in the One who knows what you cannot see.'),
+  nm('الْعَزِيزُ', 'Al-‘Azīz', 'The Almighty, the Invincible', 'Surah Al-Hashr 59:23', 'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ', 'He is Allah, other than whom there is no deity, the Sovereign, the Pure, the Source of Peace, the Giver of Security, the Overseer, the Almighty, the Compeller, the Supreme. Exalted is Allah above whatever they associate with Him.',
+    'Allah is never overpowered, never defeated and never in need of anyone. When you feel small before the circumstances of your life, remember the One you are calling upon.'),
+  nm('الْجَبَّارُ', 'Al-Jabbār', 'The Compeller, the Restorer', 'Surah Al-Hashr 59:23', 'هُوَ اللَّهُ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْمَلِكُ الْقُدُّوسُ السَّلَامُ الْمُؤْمِنُ الْمُهَيْمِنُ الْعَزِيزُ الْجَبَّارُ الْمُتَكَبِّرُ ۚ سُبْحَانَ اللَّهِ عَمَّا يُشْرِكُونَ', 'He is Allah, other than whom there is no deity, the Sovereign, the Pure, the Source of Peace, the Giver of Security, the Overseer, the Almighty, the Compeller, the Supreme. Exalted is Allah above whatever they associate with Him.',
+    'Allah is never helpless before what has broken you, nor is anything beyond His power. Bring Him your weakness, your fears and the things you cannot repair on your own.'),
+  nm('الْعَلِيمُ', 'Al-‘Alīm', 'The All-Knowing', 'Surah Al-Baqarah 2:29', 'هُوَ الَّذِي خَلَقَ لَكُمْ مَا فِي الْأَرْضِ جَمِيعًا ثُمَّ اسْتَوَىٰ إِلَى السَّمَاءِ فَسَوَّاهُنَّ سَبْعَ سَمَاوَاتٍ ۚ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ', 'It is He who created for you all of that which is on the earth. Then He directed Himself to the heaven, making them seven heavens, and He is Knowing of all things.',
+    'Allah knows what you cannot explain, what you have forgotten to mention and what you are still trying to understand within yourself. Nothing about you is unknown to Him.'),
+  nm('السَّمِيعُ', 'As-Samī‘', 'The All-Hearing', 'Surah Ali ‘Imran 3:38', 'هُنَالِكَ دَعَا زَكَرِيَّا رَبَّهُ ۖ قَالَ رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ', 'At that, Zechariah called upon his Lord, saying, “My Lord, grant me from Yourself a good offspring. Indeed, You are the Hearer of supplication.”',
+    'You do not need perfect words for Allah to hear you. The dua you make aloud, the one you whisper and the one you struggle to form are all known to Him.'),
+  nm('الْبَصِيرُ', 'Al-Baṣīr', 'The All-Seeing', 'Surah Al-Isra 17:1', 'سُبْحَانَ الَّذِي أَسْرَىٰ بِعَبْدِهِ لَيْلًا مِنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى الَّذِي بَارَكْنَا حَوْلَهُ لِنُرِيَهُ مِنْ آيَاتِنَا ۚ إِنَّهُ هُوَ السَّمِيعُ الْبَصِيرُ', 'Exalted is He who took His Servant by night from al-Masjid al-Haram to al-Masjid al-Aqsa, whose surroundings We have blessed, to show him of Our signs. Indeed, He is the Hearing, the Seeing.',
+    'Even when no one sees what you are carrying, Allah sees. Every quiet effort, every act of patience and every moment you choose what pleases Him is known.'),
+  nm('اللَّطِيفُ', 'Al-Laṭīf', 'The Most Subtle, the Gentle in His Kindness', 'Surah Yusuf 12:100', 'وَرَفَعَ أَبَوَيْهِ عَلَى الْعَرْشِ وَخَرُّوا لَهُ سُجَّدًا ۖ وَقَالَ يَا أَبَتِ هَٰذَا تَأْوِيلُ رُؤْيَايَ مِنْ قَبْلُ قَدْ جَعَلَهَا رَبِّي حَقًّا ۖ وَقَدْ أَحْسَنَ بِي إِذْ أَخْرَجَنِي مِنَ السِّجْنِ وَجَاءَ بِكُمْ مِنَ الْبَدْوِ مِنْ بَعْدِ أَنْ نَزَغَ الشَّيْطَانُ بَيْنِي وَبَيْنَ إِخْوَتِي ۚ إِنَّ رَبِّي لَطِيفٌ لِمَا يَشَاءُ ۚ إِنَّهُ هُوَ الْعَلِيمُ الْحَكِيمُ', 'And he raised his parents upon the throne, and they bowed to him in prostration. And he said, “O my father, this is the explanation of my vision of before. My Lord has made it reality. And He was certainly good to me when He took me out of prison and brought you here from the bedouin life after Satan had induced conflict between me and my brothers. Indeed, my Lord is Subtle in what He wills. Indeed, it is He who is the Knowing, the Wise.”',
+    'You may not understand how Allah is working things out, or see the wisdom in what is unfolding. But nothing escapes His knowledge, and His kindness may reach you in ways you never anticipated.'),
+  nm('الْحَكِيمُ', 'Al-Ḥakīm', 'The All-Wise', 'Surah Al-Baqarah 2:32', 'قَالُوا سُبْحَانَكَ لَا عِلْمَ لَنَا إِلَّا مَا عَلَّمْتَنَا ۖ إِنَّكَ أَنْتَ الْعَلِيمُ الْحَكِيمُ', 'They said, “Exalted are You; we have no knowledge except what You have taught us. Indeed, it is You who is the Knowing, the Wise.”',
+    'Not everything will make sense to you now. Allah’s knowledge is complete, and His wisdom is perfect. Ask Him to guide you through what you cannot yet understand.'),
+  nm('الظَّاهِرُ', 'Aẓ-Ẓāhir', 'The Manifest, the Most High', 'Surah Al-Hadid 57:3', 'هُوَ الْأَوَّلُ وَالْآخِرُ وَالظَّاهِرُ وَالْبَاطِنُ ۖ وَهُوَ بِكُلِّ شَيْءٍ عَلِيمٌ', 'He is the First and the Last, the Manifest and the Hidden, and He is Knowing of all things.',
+    'Allah is above all things, and His signs are scattered throughout His creation. Look beyond what occupies your attention, and remember the One who created it all.'),
+  nm('ذُو الْجَلَالِ وَالْإِكْرَامِ', 'Dhul-Jalāli wal-Ikrām', 'Lord of Majesty and Honour', 'Surah Ar-Rahman 55:27', 'وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو الْجَلَالِ وَالْإِكْرَامِ', 'And there will remain the Face of your Lord, Owner of Majesty and Honour.',
+    'He is the Lord of Majesty, worthy of awe, and the Lord of Honour, worthy of praise. Let your heart recognise His greatness, and let your dua carry both reverence and hope.'),
+  nm('الْخَالِقُ', 'Al-Khāliq', 'The Creator', 'Surah Al-Hashr 59:24', 'هُوَ اللَّهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ ۖ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ ۚ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ ۖ وَهُوَ الْعَزِيزُ الْحَكِيمُ', 'He is Allah, the Creator, the Originator, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Almighty, the Wise.',
+    'The One who created you is not unaware of what you need. You were not created without purpose. Ask Allah to help you live in a way that brings you closer to the purpose for which you were created.'),
+  nm('الْبَارِئُ', 'Al-Bāri’', 'The Originator', 'Surah Al-Hashr 59:24', 'هُوَ اللَّهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ ۖ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ ۚ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ ۖ وَهُوَ الْعَزِيزُ الْحَكِيمُ', 'He is Allah, the Creator, the Originator, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Almighty, the Wise.',
+    'Allah brings creation into existence with no need for a model or precedent. When you feel as though nothing can come from where you are now, remember that creating and bringing forth are never difficult for Him.'),
+  nm('الْمُصَوِّرُ', 'Al-Muṣawwir', 'The Fashioner', 'Surah Al-Hashr 59:24', 'هُوَ اللَّهُ الْخَالِقُ الْبَارِئُ الْمُصَوِّرُ ۖ لَهُ الْأَسْمَاءُ الْحُسْنَىٰ ۚ يُسَبِّحُ لَهُ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ ۖ وَهُوَ الْعَزِيزُ الْحَكِيمُ', 'He is Allah, the Creator, the Originator, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Almighty, the Wise.',
+    'Every creation carries the mark of Allah’s design. Look at the world around you with a heart that notices, a heart that pauses to appreciate the detail, the form and the beauty of what Allah has created.'),
+  nm('الْحَيُّ', 'Al-Ḥayy', 'The Ever-Living', 'Surah Al-Baqarah 2:255', 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ', 'Allah, there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.',
+    'Everything around you changes, fades and passes. Allah alone is Ever-Living, never diminished and never subject to the limits of His creation. Anchor your heart in the One who never fades.'),
+  nm('الْقَيُّومُ', 'Al-Qayyūm', 'The Self-Sustaining, the Sustainer of All', 'Surah Al-Baqarah 2:255', 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ', 'Allah, there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.',
+    'You are held by the One who sustains all existence. When life feels like too much to manage, remember that everything depends upon Allah, and nothing is beyond His care or control.'),
+  nm('الْحَمِيدُ', 'Al-Ḥamīd', 'The All-Praiseworthy', 'Surah Fatir 35:15', 'يَا أَيُّهَا النَّاسُ أَنْتُمُ الْفُقَرَاءُ إِلَى اللَّهِ ۖ وَاللَّهُ هُوَ الْغَنِيُّ الْحَمِيدُ', 'O mankind, you are those in need of Allah, while Allah is the Self-Sufficient, the Praiseworthy.',
+    'Praise Allah not only when something arrives, but because He is worthy of praise in every circumstance. Gratitude does not require you to deny your hardship. It reminds you of the One who remains worthy through it all.'),
+  nm('الْحَلِيمُ', 'Al-Ḥalīm', 'The Most Forbearing', 'Surah Al-Baqarah 2:225', 'لَا يُؤَاخِذُكُمُ اللَّهُ بِاللَّغْوِ فِي أَيْمَانِكُمْ وَلَٰكِنْ يُؤَاخِذُكُمْ بِمَا كَسَبَتْ قُلُوبُكُمْ ۗ وَاللَّهُ غَفُورٌ حَلِيمٌ', 'Allah does not impose blame upon you for what is meaningless in your oaths, but He imposes blame upon you for what your hearts have earned. And Allah is Forgiving and Forbearing.',
+    'In moments when anger rises quickly, pause before responding. Not every hurt needs an immediate reaction, and not every word needs to be returned. Ask Allah to grant you a heart that is patient, measured and mindful of Him even when you are upset.'),
+  nm('الشَّافِي', 'Ash-Shāfī', 'The Healer', 'Sahih al-Bukhari (5675)', 'أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، وَاشْفِ أَنْتَ الشَّافِي، لاَ شِفَاءَ إِلاَّ شِفَاؤُكَ، شِفَاءً لاَ يُغَادِرُ سَقَمًا', 'Remove the harm, O Lord of mankind, and heal, for You are the Healer. There is no healing but Your healing, a healing which leaves no disease behind.',
+    'Medicine is a means, but healing belongs to Allah. Take the means, seek treatment and place your heart in the hands of the One who heals. Even when recovery takes time, He is never beyond your reach.'),
+  nm('الْمُجِيبُ', 'Al-Mujīb', 'The One Who Responds', 'Surah Hud 11:61', 'وَإِلَىٰ ثَمُودَ أَخَاهُمْ صَالِحًا ۚ قَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ مَا لَكُمْ مِنْ إِلَٰهٍ غَيْرُهُ ۖ هُوَ أَنْشَأَكُمْ مِنَ الْأَرْضِ وَاسْتَعْمَرَكُمْ فِيهَا فَاسْتَغْفِرُوهُ ثُمَّ تُوبُوا إِلَيْهِ ۚ إِنَّ رَبِّي قَرِيبٌ مُجِيبٌ', 'And to Thamud We sent their brother Salih. He said, “O my people, worship Allah; you have no deity other than Him. He has produced you from the earth and settled you in it, so ask forgiveness of Him and then repent to Him. Indeed, my Lord is Near and Responsive.”',
+    'Do not measure Allah’s response by how quickly things change. Keep asking, keep turning to Him and keep trusting that He hears you. A response is not always what you expected, but no sincere dua is beyond His hearing.'),
+];
+const dayOfYear = (d) => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+function renderName(now) {
+  const n = NAMES[(dayOfYear(now) - 1) % NAMES.length];
+  $('nameCard').innerHTML = `<div class="badge">✦ NAME OF THE DAY</div>
+    <div class="nmar">${esc(n.ar)}</div>
+    <div class="nmen">${esc(n.name)}</div>
+    <div class="nmmean">${esc(n.meaning)}</div>
+    <p class="nmref">${esc(n.reflection)}</p>
+    <details><summary>Read the ayah</summary>
+      <div class="arabic">${esc(n.ayah)}</div><div class="tr">${esc(n.tr)}</div><div class="src">${esc(n.source)}</div></details>`;
+}
 const ayahForDay = (date = new Date()) => DAILY_AYAHS[(date.getDate() - 1) % DAILY_AYAHS.length];
 let shownDay = null;
 function renderDaily() {
@@ -420,10 +537,21 @@ function renderDaily() {
   $('dailyAr').textContent = a.arabic;
   $('dailyTr').textContent = `“${a.translation.replace(/"([^"]*)"/g, '‘$1’')}”`;
   $('dailySrc').textContent = a.source.replace(/'/g, '’');
+  renderName(now);
 }
 renderDaily();
 // If the app stays open past midnight, refresh the ayah when the user comes back to it
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderDaily(); });
+
+// Support dialog: native <dialog> gives Escape-to-close and focus handling for free
+const supportModal = $('supportModal');
+if (typeof supportModal.showModal === 'function') {
+  $('supportOpen').addEventListener('click', () => supportModal.showModal());
+  $('supportClose').addEventListener('click', () => supportModal.close());
+  supportModal.addEventListener('click', (e) => { if (e.target === supportModal) supportModal.close(); });
+} else {
+  $('supportOpen').parentElement.style.display = 'none';
+}
 
 /* ---------- How I Feel ---------- */
 const ayah3953 = DAILY_AYAHS.find((a) => a.source === 'Surah Az-Zumar 39:53');
